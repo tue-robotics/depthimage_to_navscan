@@ -29,25 +29,25 @@ The parameter names didn't change. They are declared ROS 2 parameters now, and r
 |---|---|---|
 | `rgbd_topic`, `frame_id` | required | required: the node throws at startup when one is missing |
 | `rate` | optional, `100` | optional, `100.0` |
-| `slope_threshold`, `floor_slope_height`, `min_distance`, `max_distance`, `max_height`, `num_samples`, `slope_window_size` | required | optional, with the defaults of the example config (see the [README](README.md)) |
+| `slope_threshold`, `floor_slope_height`, `min_distance`, `max_distance`, `max_height`, `num_samples`, `slope_window_size` | required | required: the node throws at startup when one is missing |
 
 **Behaviour change: `floor_slope_height` is used now.** The ROS 1 node read `floor_slope_height` from the
 `slope_threshold` parameter, so it ran with `floor_slope_height == slope_threshold`. A config with
-`slope_threshold: 1.0` and `floor_slope_height: 0.2` (HERO's `navscan.yaml`) ran with a height threshold of 1.0 m and
-now runs with 0.2 m. To keep the old behaviour, set `floor_slope_height` to the value of `slope_threshold`.
+`slope_threshold: 1.0` and `floor_slope_height: 0.2` ran with a height threshold of 1.0 m and now runs with 0.2 m.
+To keep the old behaviour, set `floor_slope_height` to the value of `slope_threshold`.
 
 A parameter file needs the ROS 2 layout:
 
 ```yaml
 # ROS 1
 frame_id: base_link
-rgbd_topic: /hero/head_rgbd_sensor/rgbd
+rgbd_topic: rgbd
 
 # ROS 2
 /**:
   ros__parameters:
     frame_id: base_link
-    rgbd_topic: /hero/head_rgbd_sensor/rgbd
+    rgbd_topic: rgbd
 ```
 
 The example config used `map_frame`, which the node never read. It uses `frame_id` now.

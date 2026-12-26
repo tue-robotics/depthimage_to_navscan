@@ -23,13 +23,13 @@ It publishes the obstacle points on `~/navscan` (`sensor_msgs/msg/PointCloud2`),
 | `rgbd_topic`         | string | (required) | RGBD topic to subscribe to                                                  |
 | `frame_id`           | string | (required) | Frame in which the navscan points are computed and published                |
 | `rate`               | double | `100.0`    | Processing rate [Hz]                                                        |
-| `slope_threshold`    | double | `1.0`      | Floor slope above which a point is an obstacle                              |
-| `floor_slope_height` | double | `0.2`      | Height [m] above which a point is always an obstacle; below it, the slope is checked |
-| `min_distance`       | double | `0.4`      | Minimal distance [m] of an obstacle                                         |
-| `max_distance`       | double | `10.0`     | Maximal distance [m] of an obstacle                                         |
-| `max_height`         | double | `1.7`      | Obstacles above this height [m] are ignored                                 |
-| `num_samples`        | int    | `20`       | Number of image columns to sample; 0 or more than the width: all            |
-| `slope_window_size`  | int    | `30`       | Number of image rows over which the floor slope is computed                 |
+| `slope_threshold`    | double | (required) | Floor slope above which a point is an obstacle                              |
+| `floor_slope_height` | double | (required) | Height [m] above which a point is always an obstacle; below it, the slope is checked |
+| `min_distance`       | double | (required) | Minimal distance [m] of an obstacle                                         |
+| `max_distance`       | double | (required) | Maximal distance [m] of an obstacle                                         |
+| `max_height`         | double | (required) | Obstacles above this height [m] are ignored                                 |
+| `num_samples`        | int    | (required) | Number of image columns to sample; 0 or more than the width: all            |
+| `slope_window_size`  | int    | (required) | Number of image rows over which the floor slope is computed                 |
 
 All parameters are read-only: they are read once, at startup.
 

@@ -93,21 +93,20 @@ DepthimageToNavscanRGBD::DepthimageToNavscanRGBD(const rclcpp::NodeOptions& opti
     rate_(declare_parameter<double>("rate", 100.0, readOnlyDescriptor("Processing rate [Hz]")))
 {
     const auto slope_threshold = declare_parameter<double>(
-        "slope_threshold", 1.0, readOnlyDescriptor("Floor slope above which a point is an obstacle"));
+        "slope_threshold", readOnlyDescriptor("Floor slope above which a point is an obstacle"));
     const auto floor_slope_height = declare_parameter<double>(
         "floor_slope_height",
-        0.2,
         readOnlyDescriptor("Height [m] above which a point is always an obstacle; below it, the slope is checked"));
     const auto min_distance =
-        declare_parameter<double>("min_distance", 0.4, readOnlyDescriptor("Minimal distance [m] of an obstacle"));
+        declare_parameter<double>("min_distance", readOnlyDescriptor("Minimal distance [m] of an obstacle"));
     const auto max_distance =
-        declare_parameter<double>("max_distance", 10.0, readOnlyDescriptor("Maximal distance [m] of an obstacle"));
+        declare_parameter<double>("max_distance", readOnlyDescriptor("Maximal distance [m] of an obstacle"));
     const auto max_height =
-        declare_parameter<double>("max_height", 1.7, readOnlyDescriptor("Obstacles above this height [m] are ignored"));
+        declare_parameter<double>("max_height", readOnlyDescriptor("Obstacles above this height [m] are ignored"));
     const auto num_samples = static_cast<int>(declare_parameter<int64_t>(
-        "num_samples", 20, readOnlyDescriptor("Number of image columns to sample; 0 or more than the width: all")));
+        "num_samples", readOnlyDescriptor("Number of image columns to sample; 0 or more than the width: all")));
     const auto slope_window_size = static_cast<int>(declare_parameter<int64_t>(
-        "slope_window_size", 30, readOnlyDescriptor("Number of image rows over which the floor slope is computed")));
+        "slope_window_size", readOnlyDescriptor("Number of image rows over which the floor slope is computed")));
 
     depth_sensor_integrator_.initialize(
         slope_threshold, floor_slope_height, min_distance, max_distance, max_height, num_samples, slope_window_size);
