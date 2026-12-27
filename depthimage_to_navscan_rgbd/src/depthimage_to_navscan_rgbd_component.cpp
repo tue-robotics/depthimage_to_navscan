@@ -3,7 +3,6 @@
 #include <geolib/datatypes.hpp>
 
 #include <rcl_interfaces/msg/parameter_descriptor.hpp>
-#include <rclcpp/context.hpp>
 #include <rclcpp/logging.hpp>
 #include <rclcpp/node.hpp>
 #include <rclcpp/node_options.hpp>
@@ -25,7 +24,6 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
-#include <mutex>
 #include <string>
 #include <utility>
 #include <vector>
@@ -56,16 +54,8 @@ class DepthimageToNavscanRGBD : public rclcpp::Node
 {
 public:
     explicit DepthimageToNavscanRGBD(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
-    ~DepthimageToNavscanRGBD() override;
 
 private:
-    /**
-     * @brief Stop the image buffer while the context is still valid.
-     *
-     * The worker threads of rgbd::ImageBuffer sleep with an rclcpp::Rate, which throws once the context is shut down.
-     */
-    void shutdownImageBuffer();
-
     /**
      * @brief Process the most recent image, if there is a new one, and publish the navscan.
      */
@@ -78,8 +68,6 @@ private:
     DepthSensorIntegrator depth_sensor_integrator_;
 
     std::unique_ptr<rgbd::ImageBuffer> image_buffer_;
-    std::mutex image_buffer_mutex_;
-    rclcpp::PreShutdownCallbackHandle pre_shutdown_callback_handle_;
 
     rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pointcloud2_publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
@@ -128,35 +116,19 @@ DepthimageToNavscanRGBD::DepthimageToNavscanRGBD(const rclcpp::NodeOptions& opti
     // outlives the node: give it a non-owning pointer.
     image_buffer_ = std::make_unique<rgbd::ImageBuffer>(rclcpp::Node::SharedPtr(rclcpp::Node::SharedPtr(), this));
     image_buffer_->initialize(rgbd_topic_, frame_id_, static_cast<float>(rate_));
-    pre_shutdown_callback_handle_ =
-        get_node_base_interface()->get_context()->add_pre_shutdown_callback([this] { shutdownImageBuffer(); });
 
     const auto period =
         std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::duration<double>(1.0 / rate_));
     timer_ = create_wall_timer(period, [this] { process(); });
 }
 
-DepthimageToNavscanRGBD::~DepthimageToNavscanRGBD()
-{
-    get_node_base_interface()->get_context()->remove_pre_shutdown_callback(pre_shutdown_callback_handle_);
-}
-
-void DepthimageToNavscanRGBD::shutdownImageBuffer()
-{
-    const std::scoped_lock lock(image_buffer_mutex_);
-    image_buffer_.reset();
-}
-
 void DepthimageToNavscanRGBD::process()
 {
     rgbd::ImageConstPtr image;
     geo::Pose3D sensor_pose;
+    if (!image_buffer_->nextImage(image, sensor_pose))
     {
-        const std::scoped_lock lock(image_buffer_mutex_);
-        if (!image_buffer_ || !image_buffer_->nextImage(image, sensor_pose))
-        {
-            return;
-        }
+        return;
     }
 
     if (!depth_sensor_integrator_.isInitialized())
