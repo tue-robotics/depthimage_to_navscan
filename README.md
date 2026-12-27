@@ -22,7 +22,7 @@ It publishes the obstacle points on `~/navscan` (`sensor_msgs/msg/PointCloud2`),
 |----------------------|--------|------------|-----------------------------------------------------------------------------|
 | `rgbd_topic`         | string | (required) | RGBD topic to subscribe to                                                  |
 | `frame_id`           | string | (required) | Frame in which the navscan points are computed and published                |
-| `rate`               | double | `100.0`    | Processing rate [Hz]                                                        |
+| `rate`               | double | `100.0`    | Processing rate [Hz], greater than 0                                        |
 | `slope_threshold`    | double | (required) | Floor slope above which a point is an obstacle                              |
 | `floor_slope_height` | double | (required) | Height [m] above which a point is always an obstacle; below it, the slope is checked |
 | `min_distance`       | double | (required) | Minimal distance [m] of an obstacle                                         |

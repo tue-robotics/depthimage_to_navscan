@@ -28,7 +28,7 @@ The parameter names didn't change. They are declared ROS 2 parameters now, and r
 | Parameter | ROS 1 | ROS 2 |
 |---|---|---|
 | `rgbd_topic`, `frame_id` | required | required: the node throws at startup when one is missing |
-| `rate` | optional, `100` | optional, `100.0` |
+| `rate` | optional, `100` | optional, `100.0`; the node throws at startup when it isn't greater than 0 |
 | `slope_threshold`, `floor_slope_height`, `min_distance`, `max_distance`, `max_height`, `num_samples`, `slope_window_size` | required | required: the node throws at startup when one is missing |
 
 **Behaviour change: `floor_slope_height` is used now.** The ROS 1 node read `floor_slope_height` from the
@@ -49,6 +49,10 @@ rgbd_topic: rgbd
     frame_id: base_link
     rgbd_topic: rgbd
 ```
+
+Write the floating-point parameters with a decimal point: `rate: 10.0`, `min_distance: 0.0`. ROS 1 read `rate: 10`
+as a double; ROS 2 refuses an integer for a double parameter and the node aborts at startup with
+`InvalidParameterTypeException`.
 
 The example config used `map_frame`, which the node never read. It uses `frame_id` now.
 

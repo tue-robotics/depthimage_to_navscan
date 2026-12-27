@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -80,6 +81,13 @@ DepthimageToNavscanRGBD::DepthimageToNavscanRGBD(const rclcpp::NodeOptions& opti
         "frame_id", readOnlyDescriptor("Frame in which the navscan points are computed and published"))),
     rate_(declare_parameter<double>("rate", 100.0, readOnlyDescriptor("Processing rate [Hz]")))
 {
+    if (rate_ <= 0.0)
+    {
+        // Throw before the image buffer starts its worker thread: an rclcpp::Rate of 0 Hz would throw in that thread
+        // and abort the whole process, including a component container that hosts other nodes.
+        throw std::invalid_argument("rate must be greater than 0, got " + std::to_string(rate_));
+    }
+
     const auto slope_threshold = declare_parameter<double>(
         "slope_threshold", readOnlyDescriptor("Floor slope above which a point is an obstacle"));
     const auto floor_slope_height = declare_parameter<double>(
@@ -137,7 +145,10 @@ void DepthimageToNavscanRGBD::process()
         depth_sensor_integrator_.setCameraModel(image->getCameraModel());
         if (!depth_sensor_integrator_.isInitialized())
         {
-            RCLCPP_ERROR(get_logger(), "Depth sensor integrator could not be initialised with the camera model");
+            RCLCPP_ERROR_THROTTLE(get_logger(),
+                                  *get_clock(),
+                                  5000,
+                                  "Depth sensor integrator could not be initialised with the camera model");
             return;
         }
         RCLCPP_INFO(get_logger(), "Configured");
