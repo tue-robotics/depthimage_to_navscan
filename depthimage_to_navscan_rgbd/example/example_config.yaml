@@ -1,10 +1,12 @@
-map_frame: base_link
-rgbd_topic: rgbd
+/**:
+  ros__parameters:
+    frame_id: base_link
+    rgbd_topic: rgbd
 
-slope_threshold: 1.0
-floor_slope_height: 0.2
-min_distance: 0.4
-max_distance: 10.0
-max_height: 1.7
-num_samples: 20
-slope_window_size: 30
+    slope_threshold: 1.0
+    floor_slope_height: 0.2
+    min_distance: 0.4
+    max_distance: 10.0
+    max_height: 1.7
+    num_samples: 20
+    slope_window_size: 30
